@@ -1,0 +1,39 @@
+name: Deploy Orchestrator Cockpit Demo
+
+on:
+  push:
+    branches: ["feat/orchestrator-cockpit-demo"]
+    paths:
+      - "cockpit-demo/**"
+      - ".github/workflows/deploy-orchestrator-cockpit-demo.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: cockpit-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Upload cockpit demo
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: cockpit-demo
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
